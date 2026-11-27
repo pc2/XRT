@@ -1,3 +1,4 @@
+compile_log.txt
 build/compile.log
 build/Debug*
 build/WDebug*
@@ -10,6 +11,9 @@ tests/xrt/build/WDebug*
 tests/xrt/build/Release*
 tests/xrt/build/WRelease*
 tests/unit_test/build
+src/runtime_src/tools/scripts/boost/
+src/runtime_src/tools/scripts/compile_log.txt
+src/runtime_src/tools/scripts/boost-compile.log
 *.o
 *.swp
 *.swo
