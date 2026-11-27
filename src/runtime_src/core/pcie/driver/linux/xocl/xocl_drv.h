@@ -12,26 +12,27 @@
 
 #include <linux/version.h>
 #if LINUX_VERSION_CODE <= KERNEL_VERSION(3, 0, 0)
-#include <drm/drm_backport.h>
+    #include <drm/drm_backport.h>
 #endif
+
 #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 5, 0)
-#if defined(RHEL_RELEASE_CODE)
-#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(8, 3)
-#include <drm/drm_device.h>
-#include <drm/drm_file.h>
-#include <drm/drm_ioctl.h>
-#include <drm/drm_drv.h>
+    #if defined(RHEL_RELEASE_CODE)
+		#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(8, 3)
+			#include <drm/drm_device.h>
+			#include <drm/drm_file.h>
+			#include <drm/drm_ioctl.h>
+			#include <drm/drm_drv.h>
+		#else
+			#include <drm/drmP.h>
+		#endif
+	#else
+		#include <drm/drmP.h>
+	#endif
 #else
-#include <drm/drmP.h>
-#endif
-#else
-#include <drm/drmP.h>
-#endif
-#else
-#include <drm/drm_device.h>
-#include <drm/drm_file.h>
-#include <drm/drm_ioctl.h>
-#include <drm/drm_drv.h>
+	#include <drm/drm_device.h>
+	#include <drm/drm_file.h>
+	#include <drm/drm_ioctl.h>
+	#include <drm/drm_drv.h>
 #endif
 #include <drm/drm_gem.h>
 #include <drm/drm_mm.h>
@@ -60,20 +61,37 @@
 #include "kds_core.h"
 #include "xclerr_int.h"
 #include "ps_kernel.h"
+
 #if defined(RHEL_RELEASE_CODE)
-#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(8, 3)
-#include <linux/sched/signal.h>
-#endif
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(8, 3)
+		#include <linux/sched/signal.h>
+	#endif
 #endif
 
 #ifdef CONFIG_SUSE_KERNEL
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 14)
-#include <linux/suse_version.h>
+	#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 14)
+		#include <linux/suse_version.h>
+	#endif
 #endif
+
+
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+	# define BIN_ATTRIBUTE_CONST const
+#else
+	# define BIN_ATTRIBUTE_CONST
+#endif
+
+#if LINUX_VERSION_CODE <= KERNEL_VERSION(5, 14, 0)
+	# define XOCL_IDA_ALLOC_RANGE ida_simple_get
+	# define XOCL_IDA_FREE ida_simple_remove
+#else
+	# define XOCL_IDA_ALLOC_RANGE ida_alloc_range
+	# define XOCL_IDA_FREE ida_free
 #endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)
-#define ioremap_nocache		ioremap
+	#define ioremap_nocache		ioremap
 #endif
 
 #ifndef mmiowb
@@ -169,6 +187,15 @@
 #endif
 
 #if defined(RHEL_RELEASE_CODE)
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(10, 1)
+		#define RHEL_10_1_GE
+	#endif
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 8)
+		#define RHEL_9_8_GE
+	#endif
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 7)
+		#define RHEL_9_7_GE
+	#endif
 	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 5)
 		#define RHEL_9_5_GE
 	#endif
@@ -199,30 +226,30 @@
 #endif
 
 #if defined(RHEL_RELEASE_CODE)
-#if RHEL_RELEASE_CODE <= RHEL_RELEASE_VERSION(7, 4)
-#define XOCL_UUID
-#endif
+	#if RHEL_RELEASE_CODE <= RHEL_RELEASE_VERSION(7, 4)
+		#define XOCL_UUID
+	#endif
 #elif LINUX_VERSION_CODE < KERNEL_VERSION(4, 13, 0)
-#define XOCL_UUID
+	#define XOCL_UUID
 #endif
 /* UUID helper functions not present in older kernels */
 #if defined(XOCL_UUID)
-static inline bool uuid_equal(const xuid_t *u1, const xuid_t *u2)
-{
-	return memcmp(u1, u2, sizeof(xuid_t)) == 0;
-}
+	static inline bool uuid_equal(const xuid_t *u1, const xuid_t *u2)
+	{
+		return memcmp(u1, u2, sizeof(xuid_t)) == 0;
+	}
 
-static inline void uuid_copy(xuid_t *dst, const xuid_t *src)
-{
-	memcpy(dst, src, sizeof(xuid_t));
-}
+	static inline void uuid_copy(xuid_t *dst, const xuid_t *src)
+	{
+		memcpy(dst, src, sizeof(xuid_t));
+	}
 
-static inline bool uuid_is_null(const xuid_t *uuid)
-{
-	xuid_t uuid_null = NULL_UUID_LE;
+	static inline bool uuid_is_null(const xuid_t *uuid)
+	{
+		xuid_t uuid_null = NULL_UUID_LE;
 
-	return uuid_equal(uuid, &uuid_null);
-}
+		return uuid_equal(uuid, &uuid_null);
+	}
 #endif
 
 static inline void xocl_memcpy_fromio(void *buf, void *iomem, u32 size)

@@ -655,10 +655,14 @@ irqreturn_t mailbox_isr(int irq, void *arg)
 static void chan_timer(unsigned long data)
 {
 	struct mailbox_channel *ch = (struct mailbox_channel *)data;
-#else
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 static void chan_timer(struct timer_list *t)
 {
 	struct mailbox_channel *ch = from_timer(ch, t, mbc_timer);
+#else
+static void chan_timer(struct timer_list *t)
+{
+	struct mailbox_channel *ch = timer_container_of(ch, t, mbc_timer);
 #endif
 
 	MBX_VERBOSE(ch->mbc_parent, "%s tick", ch_name(ch));

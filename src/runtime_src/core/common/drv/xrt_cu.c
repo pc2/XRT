@@ -76,10 +76,14 @@ ssize_t xrt_cu_circ_consume_all(struct xrt_cu *xcu, char *buf, size_t size)
 static void cu_timer(unsigned long data)
 {
 	struct xrt_cu *xcu = (struct xrt_cu *)data;
-#else
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 static void cu_timer(struct timer_list *t)
 {
 	struct xrt_cu *xcu = from_timer(xcu, t, timer);
+#else
+static void cu_timer(struct timer_list *t)
+{
+	struct xrt_cu *xcu = timer_container_of(xcu, t, timer);
 #endif
 
 	xcu_dbg(xcu, "%s tick\n", xcu->info.iname);
@@ -93,10 +97,14 @@ static void cu_timer(struct timer_list *t)
 static void cu_stats_timer(unsigned long data)
 {
 	struct xrt_cu *xcu = (struct xrt_cu *)data;
-#else
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
 static void cu_stats_timer(struct timer_list *t)
 {
 	struct xrt_cu *xcu = from_timer(xcu, t, stats.stats_timer);
+#else
+static void cu_stats_timer(struct timer_list *t)
+{
+	struct xrt_cu *xcu = timer_container_of(xcu, t, stats.stats_timer);
 #endif
 	unsigned long   flags;
 
