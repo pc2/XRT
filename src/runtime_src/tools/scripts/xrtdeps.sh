@@ -355,6 +355,71 @@ suse_package_list()
    )
 }
 
+rocky_package_list() {
+    echo "collecting all packages for rocky OS ($VERSION, $MAJOR)"
+    ROCY_LIST=(\
+     boost-devel \
+     boost-filesystem \
+     boost-program-options \
+     boost-static \
+     cmake \
+     cppcheck \
+     curl \
+     dkms \
+     elfutils-devel \
+     elfutils-libs \
+     gcc \
+     gcc-c++ \
+     gdb \
+     git \
+     glibc-static \
+     gnuplot \
+     gnutls-devel \
+     gtest-devel \
+     json-glib-devel \
+     libcurl-devel \
+     libdrm-devel \
+     libffi-devel \
+     libjpeg-turbo-devel \
+     libstdc++-static \
+     libtiff-devel \
+     libuuid-devel \
+     libyaml-devel \
+     lm_sensors \
+     make \
+     ncurses-devel \
+     ocl-icd \
+     ocl-icd-devel \
+     opencl-headers \
+     openssl-devel \
+     pciutils \
+     perl \
+     pkgconfig \
+     protobuf-compiler \
+     protobuf-devel \
+     python3 \
+     python3-sphinx \
+     python3-pip \
+     python3-devel \
+     rapidjson-devel \
+     rpm-build \
+     strace \
+     systemtap-sdt-devel \
+     unzip \
+     zlib-static \
+     systemd-devel \
+     libarchive \
+     opencv
+    )
+
+    #dmidecode is only applicable for x86_64
+    if [ $ARCH == "x86_64" ]; then
+        ROCY_LIST+=( dmidecode )
+    fi
+
+    echo "${ROCY_LIST[*]}"
+}
+
 update_package_list()
 {
     if [ $FLAVOR == "ubuntu" ] || [ $FLAVOR == "debian" ]; then
@@ -365,6 +430,8 @@ update_package_list()
         fd_package_list
     elif [ $FLAVOR == "sles" ]; then
         suse_package_list
+    elif [ $FLAVOR == "rocky" ]; then
+        rocky_package_list
     else
         echo "unknown OS flavor $FLAVOR"
         exit 1
