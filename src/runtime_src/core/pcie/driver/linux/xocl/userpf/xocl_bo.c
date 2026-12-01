@@ -23,6 +23,7 @@
 #include <linux/dma-buf.h>
 #include <linux/pagemap.h>
 #include <linux/version.h>
+#include <drm/drm_print.h>
 #include "common.h"
 
 #ifdef _XOCL_BO_DEBUG

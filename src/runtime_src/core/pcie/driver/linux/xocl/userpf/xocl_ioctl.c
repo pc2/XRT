@@ -22,6 +22,7 @@
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 7, 0)
 #include <linux/hashtable.h>
 #endif
+#include <drm/drm_print.h>
 #include "version.h"
 #include "common.h"
 #include "mailbox_proto.h"

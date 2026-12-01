@@ -15,6 +15,7 @@
 #include <linux/pci.h>
 #include <linux/random.h>
 #include <linux/version.h>
+#include <drm/drm_print.h>
 
 #include "common.h"
 #include "version.h" /* Generated file. The XRT version the driver works with */
