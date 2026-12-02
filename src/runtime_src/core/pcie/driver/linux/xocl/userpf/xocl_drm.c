@@ -18,11 +18,10 @@
 
 #include <linux/version.h>
 #if LINUX_VERSION_CODE <= KERNEL_VERSION(3, 0, 0)
-#include <drm/drm_backport.h>
+	#include <drm/drm_backport.h>
 #endif
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 5, 0)) || \
-	defined(RHEL_RELEASE_VERSION)
-#include <linux/pfn_t.h>
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 5, 0)) || defined(RHEL_RELEASE_VERSION)
+	#include <linux/pfn_t.h>
 #endif
 #include <linux/pagemap.h>
 #include <linux/log2.h>
@@ -158,7 +157,7 @@ static int xocl_native_mmap(struct file *filp, struct vm_area_struct *vma)
 	vma->vm_flags |= VM_IO;
 	vma->vm_flags |= VM_RESERVED;
 #else
-	vm_flags_set(vma, VM_IO | VM_RESERVEDs);
+	vm_flags_set(vma, VM_IO | VM_RESERVED);
 #endif
 	ret = io_remap_pfn_range(vma, vma->vm_start,
 				 res_start >> PAGE_SHIFT,
@@ -551,7 +550,9 @@ static struct drm_driver mm_drm_driver = {
 #endif
 	.name				= XOCL_MODULE_NAME,
 	.desc				= XOCL_DRIVER_DESC,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 14, 0) && !defined(RHEL_10_1_GE) && !defined(RHEL_9_7_GE)
 	.date				= driver_date,
+#endif
 };
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0) || defined(RHEL_8_5_GE)

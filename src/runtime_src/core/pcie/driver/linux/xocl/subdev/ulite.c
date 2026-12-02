@@ -554,7 +554,17 @@ done:
 	return ret;
 }
 
-static int ulite_remove(struct platform_device *pdev)
+/*
+ * Sometime in Kernel version 6.5+ the platform_driver probe function will have
+ * its return code changed from `int` to `void`. This is to enforce the notion
+ * that the returned error code does nothing.
+ * For now, older drivers should handle the error within this function and return
+ * anything. Once the conversion of the return type is complete we must update
+ * the return type from int to void and change all instances of `return 0` to
+ * `return`.
+ * https://elixir.bootlin.com/linux/latest/source/include/linux/platform_device.h#L211
+ */
+static int __ulite_remove(struct platform_device *pdev)
 {
 	struct uart_port *port = platform_get_drvdata(pdev);
 	int ret = 0;
@@ -573,12 +583,21 @@ static int ulite_remove(struct platform_device *pdev)
 	if (pdata->thread)
 		kthread_stop(pdata->thread);
 
-	ret = uart_remove_one_port(pdata->xcl_ulite_driver, port);
+	uart_remove_one_port(pdata->xcl_ulite_driver, port);
 	platform_set_drvdata(pdev, NULL);
 	port->mapbase = 0;
 
-	return ret;
+	return 0;
 }
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
+static void ulite_remove(struct platform_device *pdev)
+{
+	__ulite_remove(pdev);
+}
+#else
+	#define ulite_remove __ulite_remove
+#endif
 
 struct xocl_drv_private ulite_priv = {
 	.ops = NULL,
