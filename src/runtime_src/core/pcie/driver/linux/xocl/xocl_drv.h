@@ -171,6 +171,18 @@
 #endif
 
 #if defined(RHEL_RELEASE_CODE)
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 9)
+		#define RHEL_9_9_GE
+	#endif
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 8)
+		#define RHEL_9_8_GE
+	#endif
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 7)
+		#define RHEL_9_7_GE
+	#endif
+	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 6)
+		#define RHEL_9_6_GE
+	#endif
 	#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(9, 5)
 		#define RHEL_9_5_GE
 	#endif
