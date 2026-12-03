@@ -645,14 +645,10 @@ static void ert_free_cmd(struct xrt_ert_command *ecmd)
 static void ert_timer(unsigned long data)
 {
 	struct xocl_ert_user *ert_user = (struct xocl_ert_user *)data;
-#elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0)
-static void ert_timer(struct timer_list *t)
-{
-	struct xocl_ert_user *ert_user = from_timer(ert_user, t, timer);
 #else
 static void ert_timer(struct timer_list *t)
 {
-	struct xocl_ert_user *ert_user = timer_container_of(ert_user, t, timer);
+	struct xocl_ert_user *ert_user = from_timer(ert_user, t, timer);
 #endif
 
 	atomic_inc(&ert_user->tick);
