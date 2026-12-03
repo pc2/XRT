@@ -493,17 +493,15 @@ static const struct vm_operations_struct xocl_vm_ops = {
 
 static struct drm_driver mm_drm_driver = {
 #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0)
-#if defined(RHEL_RELEASE_CODE)
-#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(8, 3)
-        .driver_features                = DRIVER_GEM | DRIVER_RENDER,
-#else
-	.driver_features		= DRIVER_GEM | DRIVER_PRIME |
-						DRIVER_RENDER,
-#endif
-#else
-        .driver_features                = DRIVER_GEM | DRIVER_PRIME |
-                                                DRIVER_RENDER,
-#endif
+	#if defined(RHEL_RELEASE_CODE)
+		#if RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(8, 3)
+        	.driver_features        = DRIVER_GEM | DRIVER_RENDER,
+		#else
+			.driver_features		= DRIVER_GEM | DRIVER_PRIME | DRIVER_RENDER,
+		#endif
+	#else
+        .driver_features            = DRIVER_GEM | DRIVER_PRIME | DRIVER_RENDER,
+	#endif
 #else
 	.driver_features		= DRIVER_GEM | DRIVER_RENDER,
 #endif
@@ -543,7 +541,9 @@ static struct drm_driver mm_drm_driver = {
 #endif
 	.name				= XOCL_MODULE_NAME,
 	.desc				= XOCL_DRIVER_DESC,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 14, 0) && !defined(RHEL_10_1_GE) && !defined(RHEL_9_7_GE)
 	.date				= driver_date,
+#endif
 };
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0) || defined(RHEL_8_5_GE)
