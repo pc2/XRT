@@ -1700,10 +1700,9 @@ static void engine_process_requests(struct work_struct *work)
 	}
 
 	rv = xdma_request_desc_init(engine, 0);
-	if (rv < 0) {
+	if (rv < 0)
 		pr_err("Failed to perform descriptor init\n");
 		return;
-	}
 }
 
 
